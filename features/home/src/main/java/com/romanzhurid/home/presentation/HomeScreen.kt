@@ -70,13 +70,16 @@ import com.romanzhurid.common.ext.appSettingsIntent
 import com.romanzhurid.common.ext.launchLocationPermission
 import com.romanzhurid.common.uistate.CollectEventEffect
 import com.romanzhurid.common.uistate.collectUiState
+import com.romanzhurid.domain.bus.model.BusStop
 import com.romanzhurid.home.model.HomeBottomMenu
 import com.romanzhurid.home.model.HomeBottomMenuType
 import com.romanzhurid.home.model.StationUi
 import com.romanzhurid.home.model.WeatherState
 import com.romanzhurid.home.model.WeatherUi
 import com.romanzhurid.home.presentation.HomeScreenViewModel.Event
+import com.romanzhurid.home.presentation.HomeScreenViewModel.BusStopsState
 import com.romanzhurid.home.presentation.HomeScreenViewModel.UiState
+import com.romanzhurid.home.R as HomeR
 import com.romanzhurid.navigation.composition.LocalNavigator
 
 @Composable
@@ -175,6 +178,12 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                     }
                 )
             }
+            item {
+                BusStopsCard(
+                    state = uiState.busStops,
+                    onRetry = viewModel::observeBusStops,
+                )
+            }
             items(
                 items = uiState.bottomMenu,
                 key = { it.menuType.hashCode() }
@@ -184,6 +193,106 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                     onBottomMenuClicked = { item ->
                         viewModel.onNavigate(item)
                     }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BusStopsCard(state: BusStopsState, onRetry: () -> Unit) {
+    val itemsPerPage = 3
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(AppTheme.dimensions.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.small),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.small),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.DirectionsBus,
+                    contentDescription = null,
+                    modifier = Modifier.size(AppTheme.dimensions.xxMedium),
+                    tint = AppTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(HomeR.string.home__bus_stops),
+                    style = AppTheme.typography.titleMedium,
+                )
+            }
+            when (state) {
+                BusStopsState.Loading -> CircularProgressIndicator()
+                BusStopsState.Error -> {
+                    Text(stringResource(HomeR.string.home__bus_stops_error))
+                    TextButton(onClick = onRetry) {
+                        Text(stringResource(HomeR.string.home__retry))
+                    }
+                }
+                is BusStopsState.Success -> {
+                    if (state.stops.isEmpty()) {
+                        Text(stringResource(HomeR.string.home__bus_stops_empty))
+                    } else {
+                        val pages = state.stops.chunked(itemsPerPage)
+                        val pagerState = rememberPagerState { pages.size }
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(
+                                end = if (pages.size > 1) AppTheme.dimensions.large else 0.dp
+                            ),
+                            pageSpacing = AppTheme.dimensions.small,
+                        ) { pageIndex ->
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.small),
+                            ) {
+                                pages[pageIndex].forEach { stop -> BusStopCard(stop) }
+                                if (pages.size > 1) {
+                                    repeat(itemsPerPage - pages[pageIndex].size) {
+                                        Box(modifier = Modifier.alpha(0f).clearAndSetSemantics {}) {
+                                            BusStopCard(pages[pageIndex].first())
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        RoutePagerIndicator(
+                            pageCount = pages.size,
+                            currentPage = pagerState.currentPage,
+                            maxIndicators = 7,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BusStopCard(stop: BusStop) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(AppTheme.dimensions.small),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stop.name?.takeIf { it.isNotBlank() }
+                        ?: stringResource(HomeR.string.home__bus_stop_unknown),
+                    style = AppTheme.typography.titleMedium,
+                )
+                stop.direction?.takeIf { it.isNotBlank() }?.let { direction ->
+                    Text(direction, style = AppTheme.typography.bodyMedium)
+                }
+            }
+            if (stop.isFavorite) {
+                Icon(
+                    imageVector = Icons.Outlined.Favorite,
+                    contentDescription = stringResource(HomeR.string.home__bus_stop_favorite),
+                    tint = AppTheme.colorScheme.tertiary,
                 )
             }
         }
@@ -390,7 +499,13 @@ private fun StationCard(
 }
 
 @Composable
-private fun RoutePagerIndicator(pageCount: Int, currentPage: Int) {
+private fun RoutePagerIndicator(
+    pageCount: Int,
+    currentPage: Int,
+    maxIndicators: Int = pageCount,
+) {
+    val visibleCount = minOf(pageCount, maxIndicators)
+    val firstPage = (currentPage - visibleCount / 2).coerceIn(0, pageCount - visibleCount)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -401,8 +516,8 @@ private fun RoutePagerIndicator(pageCount: Int, currentPage: Int) {
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        repeat(pageCount) { index ->
-            val isSelected = index == currentPage
+        repeat(visibleCount) { index ->
+            val isSelected = firstPage + index == currentPage
             val width by animateDpAsState(
                 targetValue = if (isSelected) AppTheme.dimensions.xxMedium else AppTheme.dimensions.small,
                 label = "routeIndicatorWidth"

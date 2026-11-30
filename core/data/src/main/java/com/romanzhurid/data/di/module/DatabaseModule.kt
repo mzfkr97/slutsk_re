@@ -19,9 +19,9 @@ val databaseModule = module {
         get<AppDatabase>().currencyDao()
     }
 
-//    factory {
-//        get<AppDatabase>().busStationDao()
-//    }
+    factory {
+        get<AppDatabase>().busStationListDao()
+    }
 
     factory {
         get<AppDatabase>().busEndPointDao()

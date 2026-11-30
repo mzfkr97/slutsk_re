@@ -1,3 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="home__bus_stops">Автобусные остановки</string>
+    <string name="home__bus_stops_error">Не удалось загрузить остановки</string>
+    <string name="home__bus_stops_empty">Остановки не найдены</string>
+    <string name="home__bus_stop_unknown">Без названия</string>
+    <string name="home__bus_stop_id">Остановка № %1$s</string>
+    <string name="home__bus_stop_favorite">Избранная остановка</string>
+    <string name="home__retry">Повторить</string>
 </resources>

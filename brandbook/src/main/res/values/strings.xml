@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">IPill</string>
+    <string name="app_name">Слуцк Транспортный</string>
     <string name="weather__wind_direction_north">↓ N Северный</string>
     <string name="weather__wind_direction_nne">NNE Северо-северо-восточный</string>
     <string name="weather__wind_direction_ne">NE Северо-восточный</string>
@@ -21,39 +21,34 @@
     <string name="weather__pressure">Давление: %1$d мм рт.ст. / %2$d гПа</string>
     <string name="weather__temperature">%1$s°C</string>
     <string name="weather__feels_like">Ощущается как: %1$s°C</string>
-    <string name="common__error_something_went_wrong">Something went wrong</string>
-    <string name="common__error_unauthorized">Unauthorized</string>
-    <string name="common__error">Error</string>
-    <string name="common__attention">Attention</string>
-    <string name="common__loading">Loading</string>
-    <string name="common__continue">Continue</string>
-    <string name="common__cancel">Cancel</string>
-    <string name="common__close">Close</string>
+    <string name="common__error_something_went_wrong">Что-то пошло не так</string>
+    <string name="common__error_unauthorized">Неавторизован</string>
+    <string name="common__error">Ошибка</string>
+    <string name="common__attention">Внимание</string>
+    <string name="common__loading">Загрузка</string>
+    <string name="common__continue">Продолжить</string>
+    <string name="common__cancel">Отмена</string>
+    <string name="common__close">Закрыть</string>
     <string name="common__back">Назад</string>
     <string name="common__search">Поиск</string>
-    <string name="common__retry">Retry</string>
+    <string name="common__retry">Повторить</string>
     <string name="common__more_details">Подробнее</string>
     <string name="common__all_routes">Все маршруты</string>
     <string name="common__favorite_routes">Избранные маршруты</string>
     <string name="common__add_to_favorites">Добавить в избранное</string>
     <string name="common__remove_from_favorites">Удалить из избранного</string>
     <string name="common__show_all">Показать все</string>
-    <string name="common__no_connection">No internet connection</string>
-    <string name="common__no_items">No items</string>
+    <string name="common__no_connection">Нет подключения к интернету</string>
+    <string name="common__no_items">Нет элементов</string>
     <string name="common__more_courses">Больше курсов</string>
 
     <!-- Onboarding -->
-    <string name="onboarding__welcome_title">Welcome to SlutskRe</string>
-    <string name="onboarding__welcome_description">Discover the best places in Slutsk with our app.</string>
-    <string name="onboarding__bus_schedules_title">Bus Schedules</string>
-    <string name="onboarding__bus_schedules_description">Check real-time bus schedules and routes easily.</string>
-    <string name="onboarding__stay_updated_title">Stay Updated</string>
-    <string name="onboarding__stay_updated_description">Get notifications about local events and news.</string>
-    <string name="onboarding__location_title">Enable Location</string>
-    <string name="onboarding__location_description">Allow location access to show nearby places and useful routes.</string>
-    <string name="onboarding__next">Next</string>
-    <string name="onboarding__get_started">Get Started</string>
-    <string name="onboarding__skip">Skip</string>
+    <string name="onboarding__welcome_title">Добро пожаловать!</string>
+    <string name="onboarding__bus_schedules_title">Расписание автобусов</string>
+    <string name="onboarding__bus_schedules_description">Проверяйте расписание автобусов и маршруты в реальном времени.</string>
+    <string name="onboarding__next">Далее</string>
+    <string name="onboarding__get_started">Начать</string>
+    <string name="onboarding__skip">Пропустить</string>
     <string name="currencies__screen_favorites_header">Избранное</string>
     <string name="currencies__screen_all_currencies_header">Все курсы</string>
 

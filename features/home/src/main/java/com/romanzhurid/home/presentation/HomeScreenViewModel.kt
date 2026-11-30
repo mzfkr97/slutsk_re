@@ -15,6 +15,8 @@ import com.romanzhurid.common.uistate.UiStateDelegate
 import com.romanzhurid.common.uistate.UiStateDelegateImpl
 import com.romanzhurid.domain.AppSettings
 import com.romanzhurid.domain.bus.interactor.BusEndPointInteractor
+import com.romanzhurid.domain.bus.model.BusStop
+import com.romanzhurid.domain.bus.repository.BusStopRepository
 import com.romanzhurid.domain.currencies.interactor.CurrenciesInteractor
 import com.romanzhurid.domain.currencies.interactor.WeatherInteractor
 import com.romanzhurid.domain.exception.NoLocationPermissionException
@@ -30,6 +32,7 @@ import com.romanzhurid.home.presentation.HomeScreenViewModel.UiState
 import com.romanzhurid.navigation.AppRoute
 import com.romanzhurid.navigation.AppRoute.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.launchIn
@@ -49,6 +52,7 @@ class HomeScreenViewModel(
     private val appSettings: AppSettings,
     private val currenciesInteractor: CurrenciesInteractor,
     private val busEndPointInteractor: BusEndPointInteractor,
+    private val busStopRepository: BusStopRepository,
     private val busStationsListUiMapper: BusStationsListUiMapper,
     private val res: ResourceProvider
 ) :
@@ -64,7 +68,14 @@ class HomeScreenViewModel(
         val currency: String = EMPTY_STRING,
         val bottomMenu: List<HomeBottomMenu>,
         val stations: List<StationUi> = emptyList(),
+        val busStops: BusStopsState = BusStopsState.Loading,
     )
+
+    sealed interface BusStopsState {
+        data object Loading : BusStopsState
+        data object Error : BusStopsState
+        data class Success(val stops: List<BusStop>) : BusStopsState
+    }
 
     sealed interface Event {
         data object RequestLocationPermission : Event
@@ -73,6 +84,7 @@ class HomeScreenViewModel(
     }
 
     private var navigationInProgress = false
+    private var busStopsJob: Job? = null
 
     private val exceptionHandler = viewModelScope.exceptionHandler {
 
@@ -82,6 +94,7 @@ class HomeScreenViewModel(
         loadWeather()
         observeCurrency()
         observeStations()
+        observeBusStops()
     }
 
     fun onNavigate(homeBottomMenuType: HomeBottomMenuType) {
@@ -118,6 +131,18 @@ class HomeScreenViewModel(
     }
 
     // region BUS STATIONS
+    fun observeBusStops() {
+        busStopsJob?.cancel()
+        updateUiState { it.copy(busStops = BusStopsState.Loading) }
+        busStopsJob = busStopRepository.observeAll()
+            .onEach { stops -> updateUiState { it.copy(busStops = BusStopsState.Success(stops)) } }
+            .catch { error ->
+                Log.w("HomeScreenViewModel", "Failed to load bus stops", error)
+                updateUiState { it.copy(busStops = BusStopsState.Error) }
+            }
+            .launchIn(viewModelScope)
+    }
+
     private fun observeStations() {
         busEndPointInteractor
             .observeAll()
